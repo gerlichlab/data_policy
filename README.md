@@ -24,6 +24,7 @@ Folder structures for raw data and materials are strictly standardized based on 
 * Folders are grouped into parent folders by hundreds (e.g., the folder `Experiments_004100` contains experiments 4100 to 4199).
 * Create an experiment folder for your data with your unique Experiment ID within the corresponding parent folder.
 * **NGS and Tracing Data:** Data for Sequencing and Tracing are detached from standard experiments. All data within the NGS folder will reside in a numbered folder (corresponding to the sequencing runs). A separate table ("Tracing Runs") handles Tracing data similarly. 
+  * **NGS Documentation (incl. Nanopore):** For all sequencing runs, including Nanopore data sequenced directly in-house, the data must reside in the `ngs` folder. Sample requests downloaded from Forskalle as `.csv` files must be placed directly into the corresponding numbered run folder. It must be absolutely clear what each lane or barcode corresponds to—either directly within the FM17 entry or within the provided sample sheet.
 
 ## 3. What Data to Keep
 When recording or analyzing data, continuously evaluate what needs to be retained to prevent storage overflow. 
@@ -41,7 +42,7 @@ We utilize two distinct cold archiving systems: a **sequential rolling archive**
 
 ### A. Sequential Rolling Archive (General Experiments)
 General experiment archiving occurs automatically in sequential order based on experiment ID cutoffs and elapsed time. 
-* **Read-Only Archive Cufott:** Currently, experiments with an ID **< 6500** will become strictly **read-only**. This is the current cutoff and usually corresponds to experiments that are **older than 6 months**. 
+* **Read-Only Archive Cutoff:** Currently, experiments with an ID **< 6500** will become strictly **read-only**. This is the current cutoff and usually corresponds to experiments that are **older than 6 months**. 
 * **Cold Storage Cutoff:** Currently, experiments with an ID **< 4800** will be entirely moved to **cold storage**. This is the current cutoff and usually corresponds to experiments that are **older than 6 years**.
 * **Standard Rolling Archive:** Twice a year, active experiment folders older than 6 months will also be moved to a read-only archive folder. A shortcut link will be created in the original location for access. **This process is done to protect your data from accidental deletion or modification. We only maintain backup snapshots for 6 months; therefore, if data is accidentally lost or altered and goes unnoticed within that 6-month timeframe, we will not have a backup snapshot to recover it from. Making older data read-only prevents this loss.** 
   * If this older data requires future re-analysis, do not edit the archive; instead, create a new experiment ID and folder. Please do not copy raw data into this folder from the archived experiment. Make your analysis point to the old experiment or symlink raw data into this new experiment.
@@ -64,4 +65,5 @@ Compliance with the data policy is continuously monitored to preserve the struct
   * NGS: Dmitry Mylarshchikov
   * Tracing: Thomas Steinacker
   * General: Claudia Blaukopf
+* **Cold Storage Management:** Valerio Sorichetti is responsible for managing and executing active transfers to Cold Storage.
 * **Rule Updates:** Any subsequent changes or updates to this policy are determined by lab consensus. The latest operational data policies are maintained on the lab GitHub (`data_policy` repo).
