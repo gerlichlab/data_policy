@@ -51,6 +51,17 @@ General experiment archiving occurs automatically in sequential order based on e
 Large raw data forms a separate volume pipeline and is explicitly tagged and archived in distinct batches.
 * **Cold Storage Assignment:** New Filemaker fields have been implemented to manage these workflows (`ForColdstorage` and `ColdstorageBatch`). **Please note that this specific storage assignment workflow is only applicable for NGS data and Tracing image data.** Data marked for cold storage will be transferred into cold storage during the next available batch assignment when it is no longer deemed needed on active storage.
 
+### Protocol for tracing image data:
+
+1. The user creates the Filemaker entry for the experiment and the appropriate `imaging_data` subfolder, `imaging_data/[PATH_TO_EXPERIMENT_FOLDER]`.
+2. The user runs the experiment. The raw data is saved in `imaging_data/[PATH_TO_EXPERIMENT_FOLDER]/images_raw`.
+3. The user converts the raw data to ZARR (saved in `imaging_data/[PATH_TO_EXPERIMENT_FOLDER]/images_zarr`) and analyzes the experiment.
+4. Once the raw data is converted to ZARR and the experiment is analyzed, the raw data is ready to be moved to cold storage. The user tags the experiment's Filemaker entry as `ForColdstorage`.
+5. The user (or the bioinformatician) adds the appropriate `ColdstorageBatch` number to all the Filemaker entries with raw data ready to move to cold storage.
+6. The user (or the bioinformatician) moves the raw data corresponding to the latest `ColdstorageBatch` number to the appropriate folder and uploads the data to cold storage.
+
+**Important**: Eventual deletion of the ZARR data (saved in `imaging_data/[PATH_TO_EXPERIMENT_FOLDER]/images_zarr`) is the responsibility of the user!
+
 ## 5. Reporting and Compliance Review
 Compliance with the data policy is continuously monitored to preserve the structural integrity of the institute's work.
 
