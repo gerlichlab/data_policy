@@ -60,7 +60,16 @@ Large raw data forms a separate volume pipeline and is explicitly tagged and arc
 5. The user (or the bioinformatician) adds the appropriate `ColdstorageBatch` number to all the Filemaker entries with raw data ready to move to cold storage.
 6. The user (or the bioinformatician) moves the raw data corresponding to the latest `ColdstorageBatch` number to the appropriate folder and uploads the data to cold storage.
 
-**Important**: Eventual deletion of the ZARR data (saved in `imaging_data/[PATH_TO_EXPERIMENT_FOLDER]/images_zarr`) is the responsibility of the user!
+**Important**: 
+
+1. Eventual deletion of the ZARR data (saved in `imaging_data/[PATH_TO_EXPERIMENT_FOLDER]/images_zarr`) is the responsibility of the user.
+2. If needed, the ZARR files can be regenerated from the raw data on cold storage, after recovery of the latter.
+3. ZARR deletion is much faster if done directly on the cluster. To do so:
+   * Connect to the cluster: `ssh [YOUR_USERNAME]@cbe.vbc.ac.at`
+   * Move to the directory where the `images_zarr` to be delete is located: `cd /groups/gerlich/imaging_data/[PATH_TO_EXPERIMENT_FOLDER]`
+   * Make sure that you are in the correct location by running `pwd` (present working directory): it should show `/groups/gerlich/imaging_data/[PATH_TO_EXPERIMENT_FOLDER]`
+   * Run command to delete the zarr folder: `rm -rf images_zarr` (NB: This is a **forced and recursive delete operation** which will delete the whole images_zarr folder without asking for confirmation!).
+
 
 ## 5. Reporting and Compliance Review
 Compliance with the data policy is continuously monitored to preserve the structural integrity of the institute's work.
