@@ -58,7 +58,7 @@ Large raw data forms a separate volume pipeline and is explicitly tagged and arc
 3. The user converts the raw data to ZARR (saved in `imaging_data/[PATH_TO_EXPERIMENT_FOLDER]/images_zarr`) and analyzes the experiment.
 4. Once the raw data is converted to ZARR and the experiment is analyzed, the raw data is ready to be moved to cold storage. The user tags the experiment's Filemaker entry as `ForColdstorage`.
 5. The user (or the bioinformatician) adds the appropriate `ColdstorageBatch` number to all the Filemaker entries with raw data ready to move to cold storage.
-6. The user (or the bioinformatician) moves the raw data corresponding to the latest `ColdstorageBatch` number to the appropriate folder and uploads the data to cold storage.
+6. The user (or the bioinformatician) moves the raw data corresponding to the latest `ColdstorageBatch` number to the appropriate folder (e.g. `imaging_data/batch999/9999/images_raw`) and uploads the data to cold storage.
 
 **Important**: 
 
