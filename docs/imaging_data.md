@@ -25,7 +25,7 @@ Test runs, test output, scripts and logs do not belong in `imaging_data/`.
 5. The cold storage manager adds the appropriate `ColdstorageBatch` number to all the FileMaker entries with raw data ready to move to cold storage.
 6. The cold storage manager moves the raw data corresponding to the latest `ColdstorageBatch` number to the appropriate folder (e.g. `imaging_data/batch999/9999/images_raw`), uploads the data to cold storage and checks the upload in the AzCopy log: large files must have gone up in blocks, and the byte total must match the data. Upload the data itself, never links; AzCopy uploads a symlink as an empty file.
 7. Only after it has been verified that (a) the raw data was correctly converted to ZARR and (b) the upload passed the check above is the local `images_raw` deleted.
-8. The cold storage manager adds every uploaded run to the register `labinfo/Miscellaneous/archive_logs/tracing_runs_cold_storage.csv` (one row per Tracing Run: batch, ID, Experiment ID and run details) and keeps the AzCopy logs in `labinfo/Miscellaneous/archive_logs/imaging_data/batch<N>/`. The register must agree with `ForColdstorage` and `ColdstorageBatch` in FileMaker.
+8. The cold storage manager adds every uploaded run to the register in `labinfo/Miscellaneous/archive_logs/` (one row per Tracing Run: batch, ID, Experiment ID, run details and cold storage path): `tracing_runs_imaging_data_cold_storage.csv` for runs in `imaging_data/<ID>/`, and `tracing_runs_experiments_cold_storage.csv` for older runs whose data was in an experiment folder and keeps the AzCopy logs in `labinfo/Miscellaneous/archive_logs/imaging_data/batch<N>/`. The register must agree with `ForColdstorage` and `ColdstorageBatch` in FileMaker.
 
 ## 3. ZARR Data
 
@@ -96,8 +96,10 @@ images_raw/ to cold storage and deletes the local copy only after the
 upload has been checked. The ZARR data stays here; deleting it later is
 the responsibility of the user (fastest on the cluster, see the policy).
 
-Register of uploaded runs:
-  /groups/gerlich/labinfo/Miscellaneous/archive_logs/tracing_runs_cold_storage.csv
+Registers of uploaded runs:
+  /groups/gerlich/labinfo/Miscellaneous/archive_logs/
+    tracing_runs_imaging_data_cold_storage.csv   (runs in imaging_data/)
+    tracing_runs_experiments_cold_storage.csv    (older runs in experiments/)
 Upload logs:
   /groups/gerlich/labinfo/Miscellaneous/archive_logs/imaging_data/batch<N>/
 
