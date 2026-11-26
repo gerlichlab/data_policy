@@ -33,7 +33,7 @@ Notes explain where data is that is not linked:
 1. When the raw data is no longer in active use, the user sets `ForColdstorage` in the `SequencingRuns` entry.
 2. The cold storage manager adds `ColdstorageBatch` in FileMaker, then uploads the data from `archive/ngs/<ID>/` (or from `ngs/<ID>/` if it has not been archived yet) and checks the upload in the AzCopy log: large files must have gone up in blocks, and the byte total must match the data. Upload the data itself, never links; AzCopy uploads a symlink as an empty file.
 3. Only after that check is the local copy deleted.
-4. The cold storage manager adds every item to the register `labinfo/Miscellaneous/archive_logs/ngs_cold_storage.csv` (batch, ID, file name) and keeps the AzCopy logs in `labinfo/Miscellaneous/archive_logs/ngs/`. The register must agree with `ForColdstorage` and `ColdstorageBatch` in FileMaker.
+4. The cold storage manager adds every item to the register `labinfo/Miscellaneous/archive_logs/ngs/ngs_cold_storage.csv` (batch, ID, file name) and keeps the AzCopy logs in `labinfo/Miscellaneous/archive_logs/ngs/`. The register must agree with `ForColdstorage` and `ColdstorageBatch` in FileMaker.
 5. The links in `ngs/<ID>/` are removed and replaced by a `cold_storage_batch<N>.txt` note. The folder and its Forskalle files stay.
 
 Raw data is deleted without cold storage only for failed runs that were repeated. In that case write a `seq_data_deleted.txt` note and add a line to the FileMaker entry.
