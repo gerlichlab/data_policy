@@ -44,8 +44,9 @@ We utilize two distinct cold archiving systems: a **sequential rolling archive**
 
 ### A. Sequential Rolling Archive (General Experiments)
 General experiment archiving occurs automatically in sequential order based on experiment ID cutoffs and elapsed time. 
-* **Read-Only Archive Cutoff:** Currently, experiments with an ID **< 6500** will become strictly **read-only**. This is the current cutoff and usually corresponds to experiments that are **older than 6 months**. *(As of November 2026 this move has not yet been fully carried out; it is being started.)*
-* **Cold Storage Cutoff:** Currently, experiments with an ID **< 4800** will be entirely moved to **cold storage**. This is the current cutoff and usually corresponds to experiments that are **older than 6 years**. *(As of November 2026 this move has not yet been fully carried out; it is being started.)*
+* **Read-Only Archive Cutoff:** Currently, experiments with an ID **< 6500** will become strictly **read-only**. This is the current cutoff and usually corresponds to experiments that are **older than 6 months**.
+* **Cold Storage Cutoff:** Currently, experiments with an ID **< 4800** will be entirely moved to **cold storage**. This is the current cutoff and usually corresponds to experiments that are **older than 6 years**.
+* **Status and Planned Steps:** Where these moves stand and the next planned cutoffs are in the [Archive Timeline](docs/archive_timeline.md).
 * **Standard Rolling Archive:** Twice a year, active experiment folders older than 6 months will also be moved to a read-only archive folder. A shortcut link will be created in the original location for access. **This process is done to protect your data from accidental deletion or modification. We only maintain backup snapshots for 6 months; therefore, if data is accidentally lost or altered and goes unnoticed within that 6-month timeframe, we will not have a backup snapshot to recover it from. Making older data read-only prevents this loss.** 
   * If this older data requires future re-analysis, do not edit the archive; instead, create a new experiment ID and folder. Please do not copy raw data into this folder from the archived experiment. Make your analysis point to the old experiment or symlink raw data into this new experiment.
 
