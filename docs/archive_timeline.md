@@ -2,13 +2,13 @@
 
 Part of the lab [Data Management Policy](../README.md). This document tracks where the archive cutoffs of [Section 4A](../README.md#a-sequential-rolling-archive-general-experiments) currently stand: what is already read-only or in cold storage, what is being moved now, and what is planned next. It is updated whenever a step is carried out or a cutoff changes.
 
-**Last updated:** 30 November 2026
+**Last updated:** 1 December 2026
 
 ## 1. Current Status
 
 | | Policy cutoff | Status |
 |---|---|---|
-| Read-only archive | ID < 6500 (up to `Experiments_006400`) | In progress since November 2026 |
+| Read-only archive | ID < 6500 (up to `Experiments_006400`) | Done (1 December 2026) |
 | Cold storage | ID < 4800 (up to `Experiments_004700`) | Done up to `Experiments_004600`; `Experiments_004700` is moved in Step 1 below |
 
 Cutoffs exclude the ID itself: "< 6500" means experiments up to 6499, so `Experiments_006500` stays writable.
@@ -66,4 +66,5 @@ Steps 1 and 2 together free about 64 TB.
 | Date | Change |
 |---|---|
 | November 2026 | Read-only move of experiments < 6500 started. |
-| 1 December 2026 | Step 1 starts (`Experiments_004700`–`005000`). |
+| 1 December 2026 | Read-only move of experiments < 6500 completed: links created in `experiments/` for `Experiments_005900`–`006400`. |
+| 1 December 2026 | Step 1 starts (`Experiments_004700`–`005000`); upload of `Experiments_004700` started. |

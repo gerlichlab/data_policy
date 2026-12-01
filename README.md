@@ -42,22 +42,20 @@ When recording or analyzing data, continuously evaluate what needs to be retaine
 ## 4. Archiving and Cold Storage Rules
 We utilize two distinct cold archiving systems: a **sequential rolling archive** for general experiments based on ID cutoffs, and a **non-sequential batch system** for removing large raw datasets no longer in active use.
 
+Both use the same cold storage procedure (upload, checks, logs and restoring), described in [Cold Storage](docs/cold_storage.md). What is specific to each data type is in its own document: [Experiment Folders](docs/experiments.md), [NGS Data](docs/ngs.md) and [Tracing Image Data](docs/imaging_data.md).
+
 ### A. Sequential Rolling Archive (General Experiments)
-General experiment archiving occurs automatically in sequential order based on experiment ID cutoffs and elapsed time. 
+General experiment archiving is done by hand, in sequential order, based on experiment ID cutoffs and elapsed time.
 * **Read-Only Archive Cutoff:** Currently, experiments with an ID **< 6500** will become strictly **read-only**. This is the current cutoff and usually corresponds to experiments that are **older than 6 months**.
 * **Cold Storage Cutoff:** Currently, experiments with an ID **< 4800** will be entirely moved to **cold storage**. This is the current cutoff and usually corresponds to experiments that are **older than 6 years**.
 * **Status and Planned Steps:** Where these moves stand and the next planned cutoffs are in the [Archive Timeline](docs/archive_timeline.md).
-* **Standard Rolling Archive:** Twice a year, active experiment folders older than 6 months will also be moved to a read-only archive folder. A shortcut link will be created in the original location for access. **This process is done to protect your data from accidental deletion or modification. We only maintain backup snapshots for 6 months; therefore, if data is accidentally lost or altered and goes unnoticed within that 6-month timeframe, we will not have a backup snapshot to recover it from. Making older data read-only prevents this loss.** 
+* **Protocol:** How experiment folders are moved into the read-only archive and from there to cold storage is in [Experiment Folders](docs/experiments.md).
+* **Standard Rolling Archive:** Twice a year, active experiment folders older than 6 months will also be moved to a read-only archive folder. A shortcut link will be created in the original location for access (see [Experiment Folders](docs/experiments.md#2-read-only-archive)). **This process is done to protect your data from accidental deletion or modification. We only maintain backup snapshots for 6 months; therefore, if data is accidentally lost or altered and goes unnoticed within that 6-month timeframe, we will not have a backup snapshot to recover it from. Making older data read-only prevents this loss.** 
   * If this older data requires future re-analysis, do not edit the archive; instead, create a new experiment ID and folder. Please do not copy raw data into this folder from the archived experiment. Make your analysis point to the old experiment or symlink raw data into this new experiment.
 
 ### B. Non-Sequential Batch Archiving (Large Raw Data)
 Large raw data forms a separate volume pipeline and is explicitly tagged and archived in distinct batches.
-* **Cold Storage Assignment:** Two FileMaker fields manage these workflows (`ForColdstorage` and `ColdstorageBatch`). **Please note that this specific storage assignment workflow is only applicable for NGS data and Tracing image data.** Data marked for cold storage will be transferred into cold storage during the next available batch assignment when it is no longer deemed needed on active storage.
-
-The protocols for each data type are in their own documents:
-
-* NGS data: [NGS Data, Section 3 (Cold Storage)](docs/ngs.md#3-cold-storage)
-* Tracing image data: [Tracing Image Data, Section 2 (Protocol)](docs/imaging_data.md#2-protocol)
+* **Cold Storage Assignment:** Two FileMaker fields manage these workflows (`ForColdstorage` and `ColdstorageBatch`). **Please note that this specific storage assignment workflow is only applicable for NGS data and Tracing image data.** Data marked for cold storage will be transferred into cold storage during the next available batch assignment when it is no longer deemed needed on active storage. The protocols are in [NGS Data, Section 3](docs/ngs.md#3-cold-storage) and [Tracing Image Data, Section 2](docs/imaging_data.md#2-protocol).
 
 ## 5. Reporting and Compliance Review
 Compliance with the data policy is continuously monitored to preserve the structural integrity of the institute's work.
@@ -72,6 +70,6 @@ Compliance with the data policy is continuously monitored to preserve the struct
 * **Data Curation Enforcers:** 
   * NGS: Dmitry Mylarshchikov
   * Tracing: Thomas Steinacker
-  * General: Claudia Blaukopf
-* **Cold Storage Management:** Valerio Sorichetti (the cold storage manager) is responsible for managing and executing transfers to cold storage of NGS and Tracing data. If he is unavailable, another bioinformatician takes over.
+  * General: Claudia Blaukopf, Christoph Langer, Valerio Sorichetti
+* **Cold Storage Management:** Valerio Sorichetti (the cold storage manager) is responsible for managing and executing transfers to cold storage of experiment folders, NGS data and Tracing data. If he is unavailable, another bioinformatician takes over.
 * **Rule Updates:** Any subsequent changes or updates to this policy are determined by lab consensus. The latest operational data policies are maintained on the lab GitHub (`data_policy` repo).

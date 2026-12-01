@@ -26,14 +26,16 @@ Notes explain where data is that is not linked:
 1. Create the `SequencingRuns` entry first. Required: `Name` (file or run name), `FlowCellName` (all flowcells, comma-separated), `ExperimentID`, and in the `Description` the request (`R…`), multiplex (`M…`) and samples.
 2. Download the data directly into `ngs/<ID>/`, promptly: VBCF may delete raw data after 4 weeks and demultiplexed data after 2 months, and keeps no long-term copy for us.
 3. Save the Forskalle `samples.csv` as `<ID>.csv` and the request sheet in `ngs/<ID>/`. **Never open and re-save the CSV in Excel.**
-4. Twice a year, together with the rolling archive of the experiment folders, the cold storage manager moves the raw data from `ngs/<ID>/` into `archive/ngs/<ID>/` and links it from `ngs/<ID>/`. Moves into the archive are done by drag and drop in Windows Explorer. A Linux `mv` keeps the write permission of the source, so it needs a permission reset afterwards.
+4. Twice a year, together with the rolling archive of the experiment folders, the cold storage manager moves the raw data from `ngs/<ID>/` into `archive/ngs/<ID>/` and links it from `ngs/<ID>/`. Moves into the archive are done with the `gerlich_fileadmin` account (the only one that can write to `archive/`), preferably by drag and drop in Windows Explorer. A Linux `mv` keeps the write permission of the source, so after a Linux `mv` the permissions must be reset.
 
 ## 3. Cold Storage
 
+The steps common to all data types (Storage Explorer, upload, checks, logs, restoring) are in [Cold Storage](cold_storage.md). Data is uploaded to `ngs/batch<N>/<ID>/` in container `gerlicharchive`.
+
 1. When the raw data is no longer in active use, the user sets `ForColdstorage` in the `SequencingRuns` entry.
-2. The cold storage manager adds `ColdstorageBatch` in FileMaker, then uploads the data from `archive/ngs/<ID>/` (or from `ngs/<ID>/` if it has not been archived yet) and checks the upload in the AzCopy log: large files must have gone up in blocks, and the byte total must match the data. Upload the data itself, never links; AzCopy uploads a symlink as an empty file.
+2. The cold storage manager adds `ColdstorageBatch` in FileMaker, then uploads the data from `archive/ngs/<ID>/` (or from `ngs/<ID>/` if it has not been archived yet) and checks the upload ([Cold Storage, Section 4](cold_storage.md#4-check-the-upload)). Upload the data itself, never links; AzCopy uploads a symlink as an empty file.
 3. Only after that check is the local copy deleted.
-4. The cold storage manager adds every item to the register `labinfo/Miscellaneous/archive_logs/ngs/ngs_cold_storage.csv` (batch, ID, file name) and keeps the AzCopy logs in `labinfo/Miscellaneous/archive_logs/ngs/`. The register must agree with `ForColdstorage` and `ColdstorageBatch` in FileMaker.
+4. The cold storage manager adds every item to the register `labinfo/Miscellaneous/archive_logs/ngs/ngs_cold_storage.csv` (batch, ID, file name) and keeps the logs in `labinfo/Miscellaneous/archive_logs/ngs/batch<N>/` ([Cold Storage, Section 5](cold_storage.md#5-keep-the-logs)). The register must agree with `ForColdstorage` and `ColdstorageBatch` in FileMaker.
 5. The links in `ngs/<ID>/` are removed and replaced by a `cold_storage_batch<N>.txt` note. The folder and its Forskalle files stay.
 
 Raw data is deleted without cold storage only for failed runs that were repeated. In that case write a `seq_data_deleted.txt` note and add a line to the FileMaker entry.
