@@ -2,6 +2,14 @@
 
 **Date:** November 2026
 
+**Documents:** this policy is complemented by:
+
+* [Experiment Folders](docs/experiments.md): moving experiment folders into the read-only archive and to cold storage.
+* [NGS Data](docs/ngs.md): sequencing runs (incl. Nanopore): folders, archiving and cold storage.
+* [Tracing Image Data](docs/imaging_data.md): tracing runs: folders, cold storage and ZARR data.
+* [Cold Storage](docs/cold_storage.md): the cold storage procedure common to all data types.
+* [Archive Timeline](docs/archive_timeline.md): current archive and cold storage cutoffs, and planned steps.
+
 ## 1. General Data Documentation
 Proper documentation and storage are mandatory for every experiment performed and piece of data produced. All records are owned and archived by the institute. 
 
