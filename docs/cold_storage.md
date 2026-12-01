@@ -68,7 +68,17 @@ The `archive/` folders are write-protected: only the `gerlich_fileadmin` account
 
 ## 7. Restoring Data
 
-To get data back from cold storage, open a ticket with IT, giving the cold storage path (container `gerlicharchive` and the path inside it, as recorded in the register or note for the data type). A restore takes about a day.
+To get data back from cold storage, open a ticket with IT, giving the cold storage path (container `gerlicharchive` and the path inside it, as recorded in the register or note for the data type) and the folder to restore it into. A restore takes about a day.
+
+Restored data goes next to where it was, with a `_recovery` suffix:
+
+| Data | Restore into |
+|---|---|
+| Experiment folders | `experiments/Experiments_00XX00/<experiment>_recovery/` (e.g. `006544_recovery/`). `Experiments_00XX00` is a link into `archive/experiments/`, so the restored data is in the read-only archive: it can be read but not changed. |
+| NGS data | `ngs/recovery/` |
+| Tracing image data | `imaging_data/<ID>/images_raw_recovery/`, inside the run folder |
+
+When the restored data is no longer needed, it is deleted; it is still in cold storage.
 
 ## 8. Contacts
 

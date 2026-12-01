@@ -49,7 +49,7 @@ The steps common to all data types (Storage Explorer, upload, checks, logs, rest
    2. delete the experiment folders (e.g. `004700/` to `004799/`) inside it. The parent folder stays, with the three log files as its only content, and the link in `experiments/` stays.
 6. **Update the [Archive Timeline](archive_timeline.md)**: the status table, the cold storage cutoff in Section 4A of the policy, and the history.
 
-To restore an experiment, give IT the path `gerlicharchive/experiments/Experiments_00XX00/<experiment>/` ([Cold Storage, Section 7](cold_storage.md#7-restoring-data)).
+To restore an experiment, give IT the path `gerlicharchive/experiments/Experiments_00XX00/<experiment>/` and ask for it to be restored into `experiments/Experiments_00XX00/<experiment>_recovery/` (e.g. `006544_recovery/`). This folder is in the read-only archive, so the restored data can be read but not changed ([Cold Storage, Section 7](cold_storage.md#7-restoring-data)).
 
 ## 4. Contacts
 

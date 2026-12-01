@@ -8,6 +8,7 @@ Every tracing run has one Tracing Runs entry in FileMaker and one folder `imagin
 
 * `images_raw/`: the raw images.
 * `cold_storage_batch<N>.txt`: once the raw data is in cold storage, a note giving its cold storage path (see Section 2, step 9).
+* `images_raw_recovery/`: raw data restored from cold storage, only while it is needed (see [Cold Storage, Section 7](cold_storage.md#7-restoring-data)).
 * `images_zarr3/`: the images converted to ZARR. *(Note: `images_zarr3` (Zarr 3 format) superseded `images_zarr` in November 2026, so some older folders may still contain `images_zarr` (Zarr 2 format).)*
 
 The top level of `imaging_data/` also holds:
@@ -84,6 +85,9 @@ Analysis_*/        looptrace analysis runs.
 cold_storage_batch<N>.txt
                    Once images_raw/ is in cold storage: where it is
                    and how to get it back.
+images_raw_recovery/
+                   Raw data restored from cold storage (by IT), only
+                   while it is needed.
 
 
 NEW RUN
