@@ -16,7 +16,7 @@ Proper documentation and storage are mandatory for every experiment performed an
 * **No Local Storage:** All data related to an experiment must be strictly stored on the institute’s server.
 * **Database Entries (FileMaker):** All experimental work must be documented in detail in our FileMaker Database. A new experiment ID must be created for each experiment. FileMaker entries must contain the aim, a brief description, and the results.
   * **Data Retention Policy Note:** Within the summary field, a brief description must be written under the heading "Data retention policy" explaining why the data is needed or why it has been reduced.
-* **Electronic Lab Notebook (ELabJournal):** All experimental details must be documented on a daily basis in ELabJournal. Entries must reference the FileMaker entry by using the same ID and experiment title. Required fields include:
+* **Electronic Lab Notebook (ELabJournal):** All experimental details must be documented on a daily basis in [ELabJournal](https://vbc.elabjournal.com). Entries must reference the FileMaker entry by using the same ID and experiment title. Required fields include:
   * Title / Project – Task
   * Brief description / Scheme / Aims
   * Materials
