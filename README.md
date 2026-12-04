@@ -10,6 +10,8 @@
 * [Cold Storage](docs/cold_storage.md): the cold storage procedure common to all data types.
 * [Archive Timeline](docs/archive_timeline.md): current archive and cold storage cutoffs, and planned steps.
 
+**Background:** the slides [Good Enough Research Data Management](docs/good_enough_research_data_management.pdf) (December 2026) explain the principles behind this policy: why data loses its value over time, the storage situation, one ID per experiment, the folder structure and the archive.
+
 ## 1. General Data Documentation
 Proper documentation and storage are mandatory for every experiment performed and piece of data produced. All records are owned and archived by the institute. 
 
