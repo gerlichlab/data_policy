@@ -14,7 +14,16 @@ Local paths are under `/groups/gerlich` (`storage.imp.ac.at/groups/gerlich`, or 
 
 Cold storage is the container `gerlicharchive` in the Azure storage account `gerlichvbc`, in the archive access tier. Data there cannot be opened or downloaded directly; it has to be restored first (Section 7).
 
-## 2. Setup: Azure Storage Explorer on Remote Apps
+## 2. Choosing the Tool
+
+Two tools upload to cold storage:
+
+* **AzCopy on the CBE.next cluster** for large uploads. It transfers files in parallel, stores a checksum for each file, and can resume an interrupted transfer. VBC guide: [Use AzCopy on CBE](https://docs.vbc.ac.at/data-services/use-azcopy-on-cbe/).
+* **Azure Storage Explorer on remote apps** for small uploads and for browsing cold storage.
+
+Both read the data directly from `/groups/gerlich`. Read permission on the local source is enough, so uploads are done with your own account, not with `gerlich_fileadmin`.
+
+### 2.1 Azure Storage Explorer on remote apps
 
 Always use Azure Storage Explorer on the remote desktop servers. Started on your own computer, it copies the data to your computer first and then to cold storage.
 
@@ -32,33 +41,115 @@ Remote apps run on a pool of four hosts (e.g. `rd-host-2.vbc.ac.at`, `rd-host-4.
 
 Before starting an upload, note the host the session runs on (e.g. run `hostname` in a command prompt on the Full Desktop) together with the date and the data being uploaded.
 
+### 2.2 AzCopy on CBE.next
+
+AzCopy is installed on all CBE.next nodes; no module is needed. Transfers run on a compute node, never on a login node, and inside `tmux`, so that they keep running when the connection drops.
+
+1. Connect and start a `tmux` session:
+
+   ```bash
+   ssh cbe.next
+   tmux new -s archive
+   ```
+
+2. Inside `tmux`, start an interactive job. Keep `--mem-per-cpu=2G`: with less memory AzCopy is killed on large files.
+
+   ```bash
+   salloc --time=04:00:00 --cpus-per-task=16 --mem-per-cpu=2G
+   ```
+
+3. On the compute node, write the AzCopy logs to scratch rather than to your home folder (they can be several GB), and set the cold storage address:
+
+   ```bash
+   export AZCOPY_LOG_LOCATION=$SCRATCHDIR/azcopy
+   export AZCOPY_JOB_PLAN_LOCATION=$SCRATCHDIR/azcopy/plans
+   ARCHIVE=https://gerlichvbc.blob.core.windows.net/gerlicharchive
+   ```
+
+4. Sign in with `azcopy login`, open <https://login.microsoft.com/device>, enter the code shown, confirm "Azure Storage AzCopy" and sign in with your institute account.
+
+The sign-in is valid only on the node where it was run, for about two hours. A longer transfer pauses and asks to reauthorize: reattach with `tmux attach -t archive`, press Ctrl-C, run `azcopy login` and then `azcopy jobs resume <job ID>`. Interactive jobs end after at most 4 hours; for longer transfers, run AzCopy in a placeholder batch job as described in the VBC guide (Long transfer on a compute node).
+
+To leave the session running, detach from `tmux` (Ctrl-B, then D). When the work is done, `exit` the job and then `tmux`.
+
 ## 3. Upload
 
 Start every upload and every deletion in the morning, so that it can be checked before the end of the day. Uploads are done with your own account.
+
+### 3.1 With Storage Explorer
 
 1. In Storage Explorer, open the folder in **gerlicharchive** that will contain the upload (e.g. `experiments/` to create `experiments/Experiments_004700/`; see the table above).
 2. Click **Upload** > **Upload Folder** (or **Upload Files**), select the local source and click **Upload**. Keep all other settings unchanged.
 3. The progress is shown in the **Activities** panel at the bottom.
 
+### 3.2 With AzCopy
+
+1. Check the local source for symbolic links. AzCopy skips them without reporting it, so nothing should be listed:
+
+   ```bash
+   find /groups/gerlich/archive/experiments/Experiments_004700 -type l
+   ```
+
+   Use the real path of the data under `archive/`, not a link to it. Empty folders are not uploaded, and a file whose name ends in a dot is uploaded again at every sync; rename such files before the upload.
+
+2. Upload with `azcopy sync`, giving the local folder and the matching folder in cold storage (see the table above). `--put-md5` stores a checksum for each file, which the check in Section 4 needs:
+
+   ```bash
+   azcopy sync /groups/gerlich/archive/experiments/Experiments_004700 \
+     "$ARCHIVE/experiments/Experiments_004700" --put-md5
+   ```
+
+   Never add `--delete-destination=true`: it deletes from cold storage, irreversibly, whatever is no longer in the local folder.
+
+3. Note the job ID from the line `Job <job ID> has started` (also listed by `azcopy jobs list`).
+
 ## 4. Check the Upload
 
-Nothing is deleted locally until all of the following hold:
+Nothing is deleted locally until all of the checks for the tool used hold. Uploading the same data again does not delete anything in cold storage.
+
+### 4.1 Storage Explorer uploads
 
 * The activity ends with a green check mark and "Transfer of '...' to 'gerlicharchive/...' complete". A yellow triangle or a red cross means the transfer needs attention.
 * The summary at the end of the AzCopy log (Section 5) shows `Number of File Transfers Failed: 0`, `Number of File Transfers Skipped: 0` and `Final Job Status: Completed`.
 * `Total Number of Bytes Transferred` matches the size of the local data.
 * Large files went up in blocks (several blocks per file in the AzCopy log, not one).
 
-Uploading the same data again does not delete anything in cold storage.
+### 4.2 AzCopy uploads
+
+* The summary printed at the end of the upload shows `Final Job Status: Completed`. With `CompletedWithErrors`, list the failed files with `azcopy jobs show <job ID> --with-status=Failed`, run `azcopy jobs resume <job ID>`, and check again.
+* `Total Number of Bytes Transferred` matches the size of the local data.
+* A comparison of every file with its stored checksum finds no difference. This changes nothing and reads every local file once:
+
+  ```bash
+  azcopy sync /groups/gerlich/archive/experiments/Experiments_004700 \
+    "$ARCHIVE/experiments/Experiments_004700" --compare-hash=MD5 --dry-run
+  ```
+
+  If everything matches, no file is listed, only a few `INFO` lines (one of them saying that hash storage operations failed, which does not affect the comparison). A missing or different file is listed on a line starting with `DRYRUN: copy`: run the upload again, then repeat the comparison.
 
 ## 5. Keep the Logs
 
-Copy the logs of each upload, through remote apps, into the log folder of the data type (see the table above):
+Copy the logs of each upload into the log folder of the data type (see the table above).
+
+### 5.1 Storage Explorer uploads
+
+Copy, through remote apps:
 
 * the Storage Explorer activity log, in the session's log folder under `%APPDATA%\StorageExplorer` (**Help** > **Open Logs Directory**; the folder appears once the job is finished): `<date>_activity-log_<n>.log`;
 * the AzCopy log of each job from `%USERPROFILE%\.azcopy\`: `<job ID>.log` (large, up to several GB) and `<job ID>-scanning.log` (small).
 
 These logs are stored locally on the remote apps host where the upload ran, not in your profile. Copy them from the same session, reconnecting within 48 hours of the last disconnect (Section 2). If the session has ended and the logs are not on the host you land on, ask IT (VBC Service Desk) to retrieve them, giving the host, the date and the cold storage path of the upload.
+
+### 5.2 AzCopy uploads
+
+Copy, on the cluster, the logs of the upload job and of the comparison job (Section 4.2) from `$SCRATCHDIR/azcopy/` (or `~/.azcopy/` if `AZCOPY_LOG_LOCATION` was not set): `<job ID>.log` and `<job ID>-scanning.log`, if present. For example:
+
+```bash
+cp $SCRATCHDIR/azcopy/<job ID>*.log \
+  /groups/gerlich/labinfo/Miscellaneous/archive_logs/experiments/Experiments_004700/
+```
+
+Copy them on the day of the upload: files on scratch are deleted automatically. Once copied, `azcopy jobs clean` removes the logs and job plans from the cluster.
 
 ## 6. Delete the Local Copy
 
@@ -83,3 +174,4 @@ When the restored data is no longer needed, it is deleted; it is still in cold s
 ## 8. Contacts
 
 * Cold storage: Valerio Sorichetti (see [Roles and Responsibilities](../README.md#6-roles-and-responsibilities))
+* AzCopy on CBE.next: VBC guide [Use AzCopy on CBE](https://docs.vbc.ac.at/data-services/use-azcopy-on-cbe/); problems with the cluster go to the HPC Servicedesk, problems with access to cold storage to the IT Servicedesk
