@@ -76,6 +76,8 @@ To leave the session running, detach from `tmux` (Ctrl-B, then D). When the work
 
 Start every upload and every deletion in the morning, so that it can be checked before the end of the day. Uploads are done with your own account.
 
+**Folders with many small files.** Uploading and restoring are charged per file as well as per TB, and restoring costs about €440 per million files on top of €35 per TB ([VBC archive costs](https://docs.vbc.ac.at/data-services/azure-archive/#costs)). A folder of many small files is therefore expensive to restore. Pack folders whose files average under about 10 MB into `tar` files of a few GB before the upload, and leave larger files unpacked, so that they can be restored one at a time ([Plan before you upload](https://docs.vbc.ac.at/data-services/azure-archive/#plan-before-you-upload)). As a rule of thumb, consider packing any folder with more than about 100,000 files.
+
 ### 3.1 With Storage Explorer
 
 1. In Storage Explorer, open the folder in **gerlicharchive** that will contain the upload (e.g. `experiments/` to create `experiments/Experiments_004700/`; see the table above).
