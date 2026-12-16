@@ -54,7 +54,7 @@ AzCopy is installed on all CBE.next nodes; no module is needed. Transfers run on
 
 2. Inside `tmux`, get a compute node. Which way depends on the size of the data: AzCopy uploads roughly 4 to 13 TB of large files in two hours, and the comparison in Section 4.2 then reads all the data again. In both cases keep `--mem-per-cpu=2G`: with less memory AzCopy is killed on large files.
 
-   * **Up to about 4 TB: interactive job (`salloc`).** It ends after at most 4 hours, even if more time is requested.
+   * **Up to about 4 TB: interactive job (`salloc`).** It usually starts quickly, but ends after at most 4 hours, even if more time is requested.
 
      ```bash
      salloc --time=04:00:00 --cpus-per-task=16 --mem-per-cpu=2G
@@ -70,11 +70,14 @@ AzCopy is installed on all CBE.next nodes; no module is needed. Transfers run on
 
      When `squeue` shows the state `R`, connect to the node listed under `NODELIST` with `ssh <node>`.
 
-3. On the compute node, write the AzCopy logs to scratch rather than to your home folder (they can be several GB), and set the local source and the matching folder in cold storage (see the table at the top). The examples in this document use the tracing batch `batchN`; replace it with the actual folder:
+     This job can wait a long time in the queue; `squeue --me --start` shows the estimated start. If that is too late, cancel it (`scancel <Slurm job ID>`) and use several `salloc` sessions one after the other: in each new session, repeat steps 3 and 4 and run the same `azcopy sync` command again (Section 3.2). Files already uploaded are skipped.
+
+3. On the compute node, write the AzCopy logs to a folder for this upload on scratch (`WORK`) rather than to your home folder (they can be several GB), and set the local source and the matching folder in cold storage (see the table at the top). The examples in this document use a batch `batchN` in `imaging_data/`; replace both with the actual folder:
 
    ```bash
-   export AZCOPY_LOG_LOCATION=$SCRATCHDIR/azcopy
-   export AZCOPY_JOB_PLAN_LOCATION=$SCRATCHDIR/azcopy/plans
+   WORK=$SCRATCHDIR/azcopy/batchN
+   export AZCOPY_LOG_LOCATION=$WORK
+   export AZCOPY_JOB_PLAN_LOCATION=$WORK/plans
    mkdir -p "$AZCOPY_JOB_PLAN_LOCATION"
    SRC=/groups/gerlich/imaging_data/batchN
    DST=https://gerlichvbc.blob.core.windows.net/gerlicharchive/imaging_data/batchN
@@ -90,7 +93,7 @@ To leave the session running, detach from `tmux` (Ctrl-B, then D). When the work
 
 ## 3. Upload
 
-Start every upload and every deletion in the morning, so that it can be checked before the end of the day. Uploads are done with your own account.
+If possible, start large uploads in the morning, because the AzCopy sign-in has to be renewed about every two hours, and deletions too, so that they can be checked before the end of the day. Uploads are done with your own account.
 
 **Folders with many small files.** Uploading and restoring are charged per file as well as per TB, and restoring costs about €440 per million files on top of €35 per TB ([VBC archive costs](https://docs.vbc.ac.at/data-services/azure-archive/#costs)). A folder of many small files is therefore expensive to restore. Pack folders whose files average under about 10 MB into `tar` files of a few GB before the upload, and leave larger files unpacked, so that they can be restored one at a time ([Plan before you upload](https://docs.vbc.ac.at/data-services/azure-archive/#plan-before-you-upload)). As a rule of thumb, consider packing any folder with more than about 100,000 files.
 
@@ -132,6 +135,8 @@ Start every upload and every deletion in the morning, so that it can be checked 
 
 Nothing is deleted locally until all of the required checks for the tool used hold. Uploading the same data again does not delete anything in cold storage.
 
+The checks do not have to follow the upload immediately: they can be done later, e.g. the next day in a new session, as long as the local copy stays unchanged and is not deleted before they pass.
+
 ### 4.1 Storage Explorer uploads
 
 * The activity ends with a green check mark and "Transfer of '...' to 'gerlicharchive/...' complete". A yellow triangle or a red cross means the transfer needs attention.
@@ -166,15 +171,15 @@ These logs are stored locally on the remote apps host where the upload ran, not 
 
 ### 5.2 AzCopy uploads
 
-Copy, on the cluster, the logs of the upload job and of the comparison job (Section 4.2) from `$SCRATCHDIR/azcopy/` (or `~/.azcopy/` if `AZCOPY_LOG_LOCATION` was not set): `<job ID>.log` and `<job ID>-scanning.log`, if present. For example:
+Copy, on the cluster, the logs of the upload job and of the comparison job (Section 4.2) from `$WORK` (set in Section 2.2, step 3): `<job ID>.log` and `<job ID>-scanning.log`, if present. If `AZCOPY_LOG_LOCATION` was not set, they are in `~/.azcopy/`, together with the logs of other uploads.
 
 ```bash
 LOGS=/groups/gerlich/labinfo/Miscellaneous/archive_logs/imaging_data/batchN
 mkdir -p "$LOGS"
-cp "$SCRATCHDIR"/azcopy/<job ID>*.log "$LOGS"/
+cp "$WORK"/*.log "$LOGS"/
 ```
 
-Copy them on the day of the upload: files on scratch are deleted automatically. *(Optional)* Once they are copied, `azcopy jobs clean` removes the logs and job plans from the cluster.
+Copy the upload logs on the day of the upload, and the comparison logs once the comparison is done: files on scratch are deleted automatically after 28 days. *(Optional)* Once they are copied, `azcopy jobs clean` removes the logs and job plans from the cluster.
 
 ## 6. Delete the Local Copy
 
