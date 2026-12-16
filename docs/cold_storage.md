@@ -52,25 +52,41 @@ AzCopy is installed on all CBE.next nodes; no module is needed. Transfers run on
    tmux new -s archive
    ```
 
-2. Inside `tmux`, start an interactive job. Keep `--mem-per-cpu=2G`: with less memory AzCopy is killed on large files.
+2. Inside `tmux`, get a compute node. Which way depends on the size of the data: AzCopy uploads roughly 4 to 13 TB of large files in two hours, and the comparison in Section 4.2 then reads all the data again. In both cases keep `--mem-per-cpu=2G`: with less memory AzCopy is killed on large files.
 
-   ```bash
-   salloc --time=04:00:00 --cpus-per-task=16 --mem-per-cpu=2G
-   ```
+   * **Up to about 4 TB: interactive job (`salloc`).** It ends after at most 4 hours, even if more time is requested.
 
-3. On the compute node, write the AzCopy logs to scratch rather than to your home folder (they can be several GB), and set the cold storage address:
+     ```bash
+     salloc --time=04:00:00 --cpus-per-task=16 --mem-per-cpu=2G
+     ```
+
+   * **More than about 4 TB, or if in doubt: placeholder batch job (`sbatch`).** It holds a node for up to 2 days:
+
+     ```bash
+     sbatch --job-name=azcopy-hold --partition=c --qos=medium --time=2-00:00:00 \
+       --cpus-per-task=16 --mem-per-cpu=2G --output=/dev/null --wrap "sleep infinity"
+     squeue --me
+     ```
+
+     When `squeue` shows the state `R`, connect to the node listed under `NODELIST` with `ssh <node>`.
+
+3. On the compute node, write the AzCopy logs to scratch rather than to your home folder (they can be several GB), and set the local source and the matching folder in cold storage (see the table at the top). The examples in this document use the tracing batch `batchN`; replace it with the actual folder:
 
    ```bash
    export AZCOPY_LOG_LOCATION=$SCRATCHDIR/azcopy
    export AZCOPY_JOB_PLAN_LOCATION=$SCRATCHDIR/azcopy/plans
-   ARCHIVE=https://gerlichvbc.blob.core.windows.net/gerlicharchive
+   mkdir -p "$AZCOPY_JOB_PLAN_LOCATION"
+   SRC=/groups/gerlich/imaging_data/batchN
+   DST=https://gerlichvbc.blob.core.windows.net/gerlicharchive/imaging_data/batchN
    ```
+
+   Set these again in every new shell, e.g. after moving to another node.
 
 4. Sign in with `azcopy login`, open <https://login.microsoft.com/device>, enter the code shown, confirm "Azure Storage AzCopy" and sign in with your institute account.
 
-The sign-in is valid only on the node where it was run, for about two hours. A longer transfer pauses and asks to reauthorize: reattach with `tmux attach -t archive`, press Ctrl-C, run `azcopy login` and then `azcopy jobs resume <job ID>`. Interactive jobs end after at most 4 hours; for longer transfers, run AzCopy in a placeholder batch job as described in the VBC guide (Long transfer on a compute node).
+The sign-in is valid only on the node where it was run, for about two hours. A longer transfer pauses and asks to reauthorize: reattach with `tmux attach -t archive`, press Ctrl-C, run `azcopy login` and then `azcopy jobs resume <job ID>`. If the job ends before the transfer does, get a new node, repeat steps 3 and 4, and resume in the same way.
 
-To leave the session running, detach from `tmux` (Ctrl-B, then D). When the work is done, `exit` the job and then `tmux`.
+To leave the session running, detach from `tmux` (Ctrl-B, then D). When the work is done, including the copy of the logs (Section 5.2), leave the compute node with `exit`, release a placeholder job with `scancel <Slurm job ID>`, and `exit` `tmux`.
 
 ## 3. Upload
 
@@ -80,34 +96,41 @@ Start every upload and every deletion in the morning, so that it can be checked 
 
 ### 3.1 With Storage Explorer
 
-1. In Storage Explorer, open the folder in **gerlicharchive** that will contain the upload (e.g. `experiments/` to create `experiments/Experiments_004700/`; see the table above).
+1. In Storage Explorer, open the folder in **gerlicharchive** that will contain the upload (e.g. `imaging_data/` to create `imaging_data/batchN/`; see the table above).
 2. Click **Upload** > **Upload Folder** (or **Upload Files**), select the local source and click **Upload**. Keep all other settings unchanged.
 3. The progress is shown in the **Activities** panel at the bottom.
 
 ### 3.2 With AzCopy
 
+`$SRC` and `$DST` are the local source and the cold storage folder set in Section 2.2, step 3. Steps marked *(optional)* here and in Sections 4.2 and 5.2 can be skipped; all others are required.
+
 1. Check the local source for symbolic links. AzCopy skips them without reporting it, so nothing should be listed:
 
    ```bash
-   find /groups/gerlich/archive/experiments/Experiments_004700 -type l
+   find "$SRC" -type l
    ```
 
-   Use the real path of the data under `archive/`, not a link to it. Empty folders are not uploaded, and a file whose name ends in a dot is uploaded again at every sync; rename such files before the upload.
+   `SRC` must be the real path of the data, not a link to it (for experiment folders, the path under `archive/`). Empty folders are not uploaded, and a file whose name ends in a dot is uploaded again at every sync; rename such files before the upload.
 
-2. Upload with `azcopy sync`, giving the local folder and the matching folder in cold storage (see the table above). `--put-md5` stores a checksum for each file, which the check in Section 4 needs:
+2. *(Optional)* Count the files and bytes. This shows whether the upload needs a placeholder job (Section 2.2, step 2) and gives the size to compare with the upload summary (Section 4.2):
 
    ```bash
-   azcopy sync /groups/gerlich/archive/experiments/Experiments_004700 \
-     "$ARCHIVE/experiments/Experiments_004700" --put-md5
+   find "$SRC" -type f -printf '%s\n' | awk '{s+=$1} END {printf "%d files, %.0f bytes\n", NR, s}'
+   ```
+
+3. Upload with `azcopy sync`. `--put-md5` stores a checksum for each file, which the check in Section 4 needs:
+
+   ```bash
+   azcopy sync "$SRC" "$DST" --put-md5
    ```
 
    Never add `--delete-destination=true`: it deletes from cold storage, irreversibly, whatever is no longer in the local folder.
 
-3. Note the job ID from the line `Job <job ID> has started` (also listed by `azcopy jobs list`).
+4. *(Optional)* Note the job ID from the line `Job <job ID> has started` (also listed by `azcopy jobs list`).
 
 ## 4. Check the Upload
 
-Nothing is deleted locally until all of the checks for the tool used hold. Uploading the same data again does not delete anything in cold storage.
+Nothing is deleted locally until all of the required checks for the tool used hold. Uploading the same data again does not delete anything in cold storage.
 
 ### 4.1 Storage Explorer uploads
 
@@ -119,12 +142,11 @@ Nothing is deleted locally until all of the checks for the tool used hold. Uploa
 ### 4.2 AzCopy uploads
 
 * The summary printed at the end of the upload shows `Final Job Status: Completed`. With `CompletedWithErrors`, list the failed files with `azcopy jobs show <job ID> --with-status=Failed`, run `azcopy jobs resume <job ID>`, and check again.
-* `Total Number of Bytes Transferred` matches the size of the local data.
+* *(Optional)* `Total Number of Bytes Transferred` matches the size counted before the upload (Section 3.2, step 2). The comparison below already covers this.
 * A comparison of every file with its stored checksum finds no difference. This changes nothing and reads every local file once:
 
   ```bash
-  azcopy sync /groups/gerlich/archive/experiments/Experiments_004700 \
-    "$ARCHIVE/experiments/Experiments_004700" --compare-hash=MD5 --dry-run
+  azcopy sync "$SRC" "$DST" --compare-hash=MD5 --dry-run
   ```
 
   If everything matches, no file is listed, only a few `INFO` lines (one of them saying that hash storage operations failed, which does not affect the comparison). A missing or different file is listed on a line starting with `DRYRUN: copy`: run the upload again, then repeat the comparison.
@@ -147,11 +169,12 @@ These logs are stored locally on the remote apps host where the upload ran, not 
 Copy, on the cluster, the logs of the upload job and of the comparison job (Section 4.2) from `$SCRATCHDIR/azcopy/` (or `~/.azcopy/` if `AZCOPY_LOG_LOCATION` was not set): `<job ID>.log` and `<job ID>-scanning.log`, if present. For example:
 
 ```bash
-cp $SCRATCHDIR/azcopy/<job ID>*.log \
-  /groups/gerlich/labinfo/Miscellaneous/archive_logs/experiments/Experiments_004700/
+LOGS=/groups/gerlich/labinfo/Miscellaneous/archive_logs/imaging_data/batchN
+mkdir -p "$LOGS"
+cp "$SCRATCHDIR"/azcopy/<job ID>*.log "$LOGS"/
 ```
 
-Copy them on the day of the upload: files on scratch are deleted automatically. Once copied, `azcopy jobs clean` removes the logs and job plans from the cluster.
+Copy them on the day of the upload: files on scratch are deleted automatically. *(Optional)* Once they are copied, `azcopy jobs clean` removes the logs and job plans from the cluster.
 
 ## 6. Delete the Local Copy
 
