@@ -28,9 +28,29 @@ The steps common to all data types (Storage Explorer, upload, checks, logs, rest
 4. Once the raw data is converted to ZARR and the experiment is analyzed, the raw data is ready to be moved to cold storage. The user tags the Tracing Runs entry in FileMaker as `ForColdstorage`.
 5. The cold storage manager adds the appropriate `ColdstorageBatch` number to all the FileMaker entries with raw data ready to move to cold storage.
 6. The cold storage manager moves the raw data corresponding to the latest `ColdstorageBatch` number to the appropriate folder (e.g. `imaging_data/batch999/9999/images_raw`), uploads the data to cold storage and checks the upload ([Cold Storage, Section 4](cold_storage.md#4-check-the-upload)). Upload the data itself, never links; AzCopy uploads a symlink as an empty file.
-7. Only after it has been verified that (a) the raw data was correctly converted to ZARR and (b) the upload passed the check above is the local `images_raw` deleted.
+7. Only after it has been verified that (a) the raw data was correctly converted to ZARR and (b) the upload passed the check above is the local `images_raw` deleted. For (a), the user's `ForColdstorage` tag (step 4) confirms that the conversion is correct; the cold storage manager checks that the run's ZARR folder (`images_zarr3/`, or `images_zarr/` in older runs) exists and is not empty.
 8. The cold storage manager adds every uploaded run to the register in `labinfo/Miscellaneous/archive_logs/imaging_data/` (one row per Tracing Run: batch, ID, Experiment ID, run details and cold storage path): `tracing_runs_imaging_data_cold_storage.csv` for runs in `imaging_data/<ID>/`, and `tracing_runs_experiments_cold_storage.csv` for older runs whose data was in an experiment folder. It keeps the logs in `labinfo/Miscellaneous/archive_logs/imaging_data/batch<N>/` ([Cold Storage, Section 5](cold_storage.md#5-keep-the-logs)). The register must agree with `ForColdstorage` and `ColdstorageBatch` in FileMaker. The Experiment ID can hold two IDs written together (e.g. `65686701`): the original experiment (`6568`) and the sample preparation (`6701`), since cells prepared once can be used for several experiments.
 9. The cold storage manager writes a note `cold_storage_batch<N>.txt` in `imaging_data/<ID>/`, giving the cold storage path (`imaging_data/batch<N>/<ID>/` in container `gerlicharchive`) and the register. For older runs whose raw data was in an experiment folder, the note is named `cold_storage_batch<N>_run<ID>.txt` and goes in the folder that held the raw data, next to any link to it.
+
+   Example note (`imaging_data/86/cold_storage_batch7.txt`):
+
+   ```text
+   The raw images of tracing run 86 are in the group's Azure cold storage
+   (gerlichvbc, container gerlicharchive), batch 7:
+     imaging_data/batch7/86/
+   Listed in labinfo/Miscellaneous/archive_logs/imaging_data/tracing_runs_imaging_data_cold_storage.csv. To get the data back, ask IT to
+   restore it (downloads are costly).
+   ```
+
+   For older runs, the note adds a line `Originally in <folder that held the raw data>` after the cold storage path, and names the register `tracing_runs_experiments_cold_storage.csv`.
+
+   Both registers have the same columns:
+
+   ```text
+   coldstorage_batch,tracing_run_id,experiment_id,date_of_acquisition,repeat,who,modality,cell_line_clone_id,cell_line_name,sample_condition,synchronization,oligopool_set,amplification_primer_pair,bead_used,location,coldstorage_path,upload_logs
+   ```
+
+   `location` is the folder that held the raw data (filled for older runs only), `coldstorage_path` is e.g. `gerlicharchive/imaging_data/batch7/86/`, and `upload_logs` is the log folder, e.g. `labinfo/Miscellaneous/archive_logs/imaging_data/batch7/`.
 
 ## 3. ZARR Data
 

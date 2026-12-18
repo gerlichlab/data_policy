@@ -38,6 +38,16 @@ The steps common to all data types (Storage Explorer, upload, checks, logs, rest
 4. The cold storage manager adds every item to the register `labinfo/Miscellaneous/archive_logs/ngs/ngs_cold_storage.csv` (batch, ID, file name) and keeps the logs in `labinfo/Miscellaneous/archive_logs/ngs/batch<N>/` ([Cold Storage, Section 5](cold_storage.md#5-keep-the-logs)). The register must agree with `ForColdstorage` and `ColdstorageBatch` in FileMaker.
 5. The links in `ngs/<ID>/` are removed and replaced by a `cold_storage_batch<N>.txt` note. The folder and its Forskalle files stay.
 
+   The register has the columns `batch,sequencing_run,file_name` (one row per file or run folder, e.g. `1,13,190925_A00700_0065_BHGJ5CDRXX`). Example note (`ngs/13/cold_storage_batch1.txt`):
+
+   ```text
+   The raw data of this sequencing run is in the group's Azure cold storage
+   (gerlichvbc, container gerlicharchive), batch 1:
+     ngs/batch1/13/190925_A00700_0065_BHGJ5CDRXX
+   Listed in labinfo/Miscellaneous/archive_logs/ngs/ngs_cold_storage.csv. To get the data back, ask IT to
+   restore it (takes up to 15 h; downloads are costly).
+   ```
+
 Raw data is deleted without cold storage only for failed runs that were repeated. In that case write a `seq_data_deleted.txt` note and add a line to the FileMaker entry.
 
 ## 4. Contacts

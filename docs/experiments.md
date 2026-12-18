@@ -45,8 +45,8 @@ The steps common to all data types (Storage Explorer, upload, checks, logs, rest
 3. **Check the upload** ([Cold Storage, Section 4](cold_storage.md#4-check-the-upload)).
 4. **Save the logs** in `labinfo/Miscellaneous/archive_logs/experiments/Experiments_00XX00/` ([Cold Storage, Section 5](cold_storage.md#5-keep-the-logs)).
 5. **Delete the local copy** as `gerlich_fileadmin`:
-   1. copy the three log files into `archive/experiments/Experiments_00XX00/`, as a marker that this folder has been uploaded;
-   2. delete the experiment folders (e.g. `004700/` to `004799/`) inside it. The parent folder stays, with the three log files as its only content, and the link in `experiments/` stays.
+   1. copy all the logs saved in step 4 into `archive/experiments/Experiments_00XX00/`, as a marker that this folder has been uploaded. Which logs these are depends on the upload tool ([Cold Storage, Section 5](cold_storage.md#5-keep-the-logs)): three for Storage Explorer, and for AzCopy those of the upload and of the comparison;
+   2. delete the experiment folders (e.g. `004700/` to `004799/`) inside it. The parent folder stays, with these logs as its only content, and the link in `experiments/` stays.
 6. **Update the [Archive Timeline](archive_timeline.md)**: the status table, the cold storage cutoff in Section 4A of the policy, and the history.
 
 To restore an experiment, give IT the path `gerlicharchive/experiments/Experiments_00XX00/<experiment>/` and ask for it to be restored into `experiments/Experiments_00XX00/<experiment>_recovery/` (e.g. `006544_recovery/`). This folder is in the read-only archive, so the restored data can be read but not changed ([Cold Storage, Section 7](cold_storage.md#7-restoring-data)).
